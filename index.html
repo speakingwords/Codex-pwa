@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Codex of Beasts</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c1712">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{ --book-w: 1000px; --book-h: 640px; --paper:#efe6d2; --paper-edge:#d7ccb6; }
+  html,body{height:100%; background:#1c1712; margin:0}
+  body{display:flex; align-items:center; justify-content:center; padding:24px}
+  .wrap{width:min(100vw - 24px, var(--book-w)); height:min(80vh, var(--book-h)); max-height:var(--book-h); position:relative; display:flex; flex-direction:column; gap:10px; align-items:center;}
+  .book{width:100%; height:100%; perspective:2000px; position:relative;}
+  .cover{position:absolute; inset:0; border-radius:14px; background:linear-gradient(145deg, #473526, #2d2219); box-shadow:0 35px 60px rgba(0,0,0,.55);}
+  .titleplate{position:absolute; left:50%; top:12px; transform:translateX(-50%); background:linear-gradient(#d6c392,#9e7f45); color:#2b220f; padding:6px 14px; border-radius:6px; font-family:"Cinzel", serif; font-weight:700;}
+  .block{position:absolute; inset:12px; border-radius:10px; overflow:hidden; transform-style:preserve-3d;}
+  .spread{width:100%; height:100%; display:flex; transform:translateZ(1px); background:radial-gradient(100% 120% at 50% 0%, rgba(255,255,255,.06), transparent 60%);}
+  .page{flex:1; position:relative; padding:24px; background:linear-gradient(#f6efdc, #efe6d2 40%, #eadfc6 60%, #e7dcc2); box-shadow:inset 0 0 0 1px #e2d7bd;}
+  .page.left{border-right:1px solid var(--paper-edge); box-shadow:inset -20px 0 25px -25px rgba(0,0,0,.5), inset 0 0 0 1px #e2d7bd;}
+  .page.right{border-left:1px solid var(--paper-edge); box-shadow:inset 20px 0 25px -25px rgba(0,0,0,.5), inset 0 0 0 1px #e2d7bd;}
+  h2{font:700 28px/1.2 "Cinzel", serif; margin:0 0 8px; color:#3d2e1f;}
+  .epithet{font:italic 16px "IM Fell English", serif; color:#5c4a34; margin-bottom:10px}
+  .lede{font:16px/1.6 "IM Fell English", serif; color:#2b231b; margin:0 0 10px;}
+  .sigil{font-size:48px; line-height:1;}
+  .rules{font:15px/1.7 "IM Fell English", serif; color:#2a241c; padding-left:18px}
+  .folio{position:absolute; bottom:10px; left:0; right:0; text-align:center; font:12px "IM Fell English", serif; color:#6d5d45;}
+  .plate{position:absolute; inset:20px; border:1px solid #cbb897; border-radius:8px; background:#efe6d2; display:flex; align-items:center; justify-content:center; font:italic 20px "IM Fell English", serif; color:#6a5a42; text-align:center; padding:12px;}
+  .chrome{width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .btn{border:1px solid #7f6a4a; background:#d8c49a; font:600 14px "Cinzel", serif; color:#2b2317; padding:8px 12px; border-radius:8px; cursor:pointer;}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .searchbar{display:flex; gap:8px; align-items:center; justify-content:center; flex:1;}
+  .searchbar input{width:min(360px, 60%); padding:8px 10px; border-radius:8px; border:1px solid #a69066; background:#efe6d2; color:#2a231a; font:16px "IM Fell English", serif;}
+  .drawer{position:absolute; right:14px; top:60px; width:280px; max-width:80vw; background:#f2ead5; border:1px solid #b9a682; border-radius:10px; padding:12px; display:none; z-index:5;}
+  .drawer.open{display:block}
+  .toc h3{margin:0 0 8px; font:700 16px "Cinzel", serif; color:#3a2b1c}
+  .toc button{display:flex; width:100%; gap:8px; align-items:center; justify-content:flex-start; border:0; background:transparent; padding:6px 4px; cursor:pointer; border-radius:6px; font:15px "IM Fell English", serif; color:#2c2319;}
+  .toc button:hover{background:rgba(0,0,0,.06)}
+  .divider{height:1px; background:#d6c7a7; margin:8px 0}
+  @media (max-width: 700px){ .spread{flex-direction:column} .page{border:none !important} .folio{display:none} }
+</style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="The Codex of Beasts">
+    <div class="chrome" aria-label="Controls">
+      <button id="prev" class="btn" title="Previous (←)">⟵ Previous</button>
+      <div class="searchbar">
+        <input id="search" type="search" placeholder="Search by name, epithet, or domain…" aria-label="Search monsters">
+        <button id="tocBtn" class="btn" aria-expanded="false" aria-controls="drawer">Table of Contents</button>
+      </div>
+      <button id="next" class="btn" title="Next (→)">Next ⟶</button>
+    </div>
+
+    <div class="book" id="book">
+      <div class="cover">
+        <div class="titleplate">THE CODEX OF BEASTS</div>
+        <div class="block">
+          <div class="spread" id="spread">
+            <div class="page left"><div class="plate">Place illustration of <strong>Thorn Tyrant</strong> here.</div><div class="folio">Plate • Thorn Tyrant</div></div>
+            <div class="page right"><div class="sigil">🌿</div><h2>Thorn Tyrant</h2><div class="epithet">Crown of the Briar Court</div><p class="lede">A vast stag whose antlers grow endlessly into thorny thickets. Wherever it treads, the ground knots with bramble and roots coil like chains.</p><ul class="rules"><li>Accepts tribute only of bloodied roses.</li><li>Every bargain is sealed by a scar left upon bark.</li><li>Despises axes, but bows to those who weave wreaths.</li></ul><div class="folio">Thorn Tyrant • Folio</div></div>
+          </div>
+        </div>
+      </div>
+      <div id="drawer" class="drawer" role="dialog" aria-modal="false"><div class="toc" id="toc"></div></div>
+    </div>
+  </div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+
+const MONSTERS = [
+  {id:"thorn-tyrant",name:"Thorn Tyrant",epithet:"Crown of the Briar Court",sigil:"🌿",domain:["Forests","Dominion","Vengeance"],image:"",summary:"A vast stag whose antlers grow endlessly into thorny thickets. Wherever it treads, the ground knots with bramble and roots coil like chains.",rules:["Accepts tribute only of bloodied roses.","Every bargain is sealed by a scar left upon bark.","Despises axes, but bows to those who weave wreaths."]},
+  {id:"ember-harpy",name:"Ember Harpy",epithet:"Screamer of the Kiln",sigil:"🔥",domain:["Fire","Song","Punishment"],image:"",summary:"A winged crone with lungs of smoke and ash. Her shriek cracks pottery and scorches fields, yet she teaches verses that ignite courage.",rules:["Will not sing to those who fear flame.","Each gift comes at the price of a burned word.","Cannot enter places where rain has never fallen."]},
+  {id:"hollow-ferryman",name:"Hollow Ferryman",epithet:"Rower of Forgotten Rivers",sigil:"⛵️",domain:["Water","Secrets","Passage"],image:"",summary:"A skeletal boatman cloaked in reeds. He rows not on rivers but across the gaps between memories, taking whispers for fare.",rules:["Never ask his price before you step aboard.","Refuses silver, accepts only whispers.","Every crossing erases a footprint behind you."]},
+  {id:"market-widow",name:"Market Widow",epithet:"Broker of Second Skins",sigil:"♻️",domain:["Bargains","Identity","Echoes"],image:"",summary:"She trades in memories woven into garments. Wear a coat from her stall and speak in the voice of its last life.",rules:["Debt is measured in threads pulled loose.","Laughing at a price binds you to it.","Returns allowed only during eclipses."]}
+];
+
+const spreadEl = document.getElementById('spread');
+const tocEl = document.getElementById('toc');
+const drawer = document.getElementById('drawer');
+const tocBtn = document.getElementById('tocBtn');
+const searchInput = document.getElementById('search');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+let index = 0;
+
+function pageTemplate(m, side){
+  if(side==='left'){
+    return `<div class="page left"><div class="plate">${m.image?`<img src="${m.image}" alt="" style="width:100%;height:100%;object-fit:cover;">`:`Place illustration of <strong>${m.name}</strong> here.`}</div><div class="folio">Plate • ${m.name}</div></div>`;
+  } else {
+    return `<div class="page right"><div class="sigil">${m.sigil||"✦"}</div><h2>${m.name}</h2><div class="epithet">${m.epithet||""}</div><p class="lede">${m.summary||""}</p><div class="meta">${(m.domain||[]).map(d=>`<span class="chip" style="border:1px dashed #b8a480; border-radius:12px; padding:4px 8px; margin-right:6px;">${d}</span>`).join('')}</div><ul class="rules">${(m.rules||[]).map(r=>`<li>${r}</li>`).join('')}</ul><div class="folio">${m.name} • Folio</div></div>`;
+  }
+}
+function render(i){ const m = MONSTERS[i]; spreadEl.innerHTML = pageTemplate(m,'left') + pageTemplate(m,'right'); prevBtn.disabled = i===0; nextBtn.disabled = i===MONSTERS.length-1; }
+function renderTOC(){
+  tocEl.innerHTML = `<h3>Table of Contents</h3>` + MONSTERS.map((m,i)=>`<button data-jump="${i}" style="display:flex;gap:8px;align-items:center; padding:6px 4px; background:transparent; border:0; cursor:pointer;"><span class="sigil" style="width:28px">${m.sigil||"✦"}</span><span><strong style="font-family:Cinzel,serif">${m.name}</strong><div style="opacity:.7">${m.epithet||""}</div></span></button>`).join('') + `<div class="divider" style="height:1px;background:#d6c7a7;margin:8px 0"></div><button class="btn" id="closeDrawer">Close</button>`;
+  tocEl.querySelectorAll('button[data-jump]').forEach(b=> b.addEventListener('click',()=>{ index = parseInt(b.getAttribute('data-jump')); drawer.classList.remove('open'); tocBtn.setAttribute('aria-expanded','false'); render(index);}));
+  document.getElementById('closeDrawer').addEventListener('click', ()=>{drawer.classList.remove('open'); tocBtn.setAttribute('aria-expanded','false');});
+}
+prevBtn.addEventListener('click', ()=>{ if(index>0){ index--; render(index); } });
+nextBtn.addEventListener('click', ()=>{ if(index<MONSTERS.length-1){ index++; render(index); } });
+tocBtn.addEventListener('click', ()=>{ const open = !drawer.classList.contains('open'); drawer.classList.toggle('open', open); tocBtn.setAttribute('aria-expanded', String(open)); if(open) renderTOC(); });
+searchInput.addEventListener('input', (e)=>{ const q = e.target.value.trim().toLowerCase(); const idx = MONSTERS.findIndex(m => m.name.toLowerCase().includes(q) || (m.epithet||'').toLowerCase().includes(q) || (m.domain||[]).some(d=>d.toLowerCase().includes(q))); if(idx>=0){ index = idx; render(index);} });
+render(0);
+</script>
+</body>
+</html>
